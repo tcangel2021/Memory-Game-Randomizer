@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MEMORY RANDOMIZER - Interactive Classroom Activity</title>
+  <!-- Google Fonts: Fredoka & Nunito for kid-friendly smartboard readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'cursive', 'sans-serif'],
+            sans: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            skyBg: '#E0F4FF',
+            cardCream: '#FFFDF9',
+            brandBlue: '#2596FF',
+            brandTeal: '#14B8A6',
+            brandOrange: '#FF8A3D',
+            brandYellow: '#FACC15',
+            brandPink: '#F43F5E',
+            brandPurple: '#8B5CF6',
+          },
+          boxShadow: {
+            'toy': '0 6px 0 rgba(15, 23, 42, 0.14), 0 0 28px rgba(56, 189, 248, 0.35), 0 12px 24px rgba(15, 23, 42, 0.08)',
+            'toy-sm': '0 4px 0 rgba(15, 23, 42, 0.14), 0 0 18px rgba(56, 189, 248, 0.28), 0 6px 12px rgba(15, 23, 42, 0.08)',
+            'toy-btn': '0 5px 0 rgba(0, 0, 0, 0.22), 0 0 20px rgba(255, 255, 255, 0.45)',
+            'luminous-frame': '0 10px 0 rgba(13, 148, 136, 0.28), 0 0 42px rgba(45, 212, 191, 0.55), inset 0 0 24px rgba(255, 255, 255, 0.85)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* ==========================================================================
+       CUSTOM STYLES & LUMINOUS ANIMATIONS FOR MEMORY RANDOMIZER
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      font-family: 'Nunito', sans-serif;
+      background-color: #DDF3FF;
+    }
+
+    h1, h2, h3, .font-fredoka {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Tactile 3D Luminous Button Press Effect */
+    .btn-toy {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, filter 0.15s ease;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.2), 0 0 18px rgba(56, 189, 248, 0.35), 0 8px 16px rgba(15, 23, 42, 0.1);
+    }
+    .btn-toy:hover:not(:disabled) {
+      filter: brightness(1.07);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(15, 23, 42, 0.2), 0 0 26px rgba(125, 211, 252, 0.65), 0 10px 20px rgba(15, 23, 42, 0.12);
+    }
+    .btn-toy:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.22), 0 0 12px rgba(56, 189, 248, 0.3);
+    }
+    .btn-toy:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Luminous Surface & Glow Helpers */
+    .luminous-surface {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.97) 0%, rgba(240, 249, 255, 0.94) 100%);
+      box-shadow: 0 8px 0 rgba(14, 116, 144, 0.14), 0 0 34px rgba(56, 189, 248, 0.38), inset 0 2px 12px rgba(255, 255, 255, 0.95);
+    }
+
+    .luminous-title-glow {
+      filter: drop-shadow(0 3px 0 rgba(15, 23, 42, 0.16)) drop-shadow(0 0 18px rgba(56, 189, 248, 0.55));
+    }
+
+    .grid-board-frame {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.92) 0%, rgba(224, 242, 254, 0.88) 50%, rgba(204, 251, 241, 0.9) 100%);
+      border: 6px solid #2DD4BF;
+      outline: 4px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 10px 0 rgba(13, 148, 136, 0.28),
+        0 0 44px rgba(45, 212, 191, 0.55),
+        0 0 80px rgba(56, 189, 248, 0.35),
+        inset 0 0 26px rgba(255, 255, 255, 0.92);
+    }
+
+    /* Card Animations */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.75) translateY(14px); }
+      70% { opacity: 1; transform: scale(1.03) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes hideFlip {
+      0% { transform: scale(1) rotateY(0deg); }
+      45% { transform: scale(0.88) rotateY(90deg); }
+      100% { transform: scale(1) rotateY(0deg); }
+    }
+
+    @keyframes revealBounce {
+      0% { transform: scale(0.82) rotateY(-90deg); }
+      55% { transform: scale(1.08) rotateY(10deg); }
+      80% { transform: scale(0.97) rotateY(-4deg); }
+      100% { transform: scale(1) rotateY(0deg); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.85), 0 0 28px rgba(250, 204, 21, 0.65); }
+      50% { box-shadow: 0 0 0 14px rgba(250, 204, 21, 0), 0 0 36px rgba(250, 204, 21, 0.85); }
+    }
+
+    .anim-pop-in {
+      animation: popIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .anim-hide {
+      animation: hideFlip 0.42s ease-out both;
+    }
+    .anim-reveal {
+      animation: revealBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both, pulseGlow 1.6s ease-in-out 2;
+    }
+    .anim-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    /* Luminous Mystery Covered Card Styling */
+    .mystery-card {
+      background: repeating-linear-gradient(
+        45deg,
+        #FEF9C3,
+        #FEF9C3 14px,
+        #FDE047 14px,
+        #FDE047 28px
+      );
+      border: 4px dashed #F59E0B !important;
+      box-shadow: 0 6px 0 rgba(217, 119, 6, 0.25), 0 0 26px rgba(250, 204, 21, 0.65), inset 0 0 16px rgba(255, 255, 255, 0.85) !important;
+    }
+
+    /* Radiant Luminous Background Wallpapers */
+    .bg-preset-sky {
+      background: radial-gradient(circle at 50% 20%, #F0F9FF 0%, #7DD3FC 45%, #38BDF8 100%);
+    }
+    .bg-preset-mint {
+      background: radial-gradient(circle at 50% 20%, #ECFDF5 0%, #6EE7B7 50%, #34D399 100%);
+    }
+    .bg-preset-sunset {
+      background: radial-gradient(circle at 50% 20%, #FEF9C3 0%, #FDE047 40%, #FB7185 100%);
+    }
+    .bg-preset-starry {
+      background: radial-gradient(circle at 30% 20%, #4338CA 0%, #1E1B4B 55%, #0F172A 100%);
+    }
+    .bg-preset-cream {
+      background: radial-gradient(circle at 50% 20%, #FFFFFF 0%, #FEF9C3 55%, #FDE68A 100%);
+    }
+    .bg-preset-ocean {
+      background: radial-gradient(circle at 50% 20%, #CFFAFE 0%, #22D3EE 45%, #6366F1 100%);
+    }
+
+    /* Custom Scrollbar for Modals */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.05);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(15, 23, 42, 0.22);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(15, 23, 42, 0.35);
+    }
+
+    /* Confetti Canvas Overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body class="bg-preset-sky text-slate-800 flex flex-col min-h-screen overflow-hidden">
+
+  <!-- Decorative Floating Clouds (Visible on Sky/Light Themes) -->
+  <div id="decorative-clouds" class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-75">
+    <svg class="absolute top-6 left-8 w-36 h-20 text-white anim-float" viewBox="0 0 200 110" fill="currentColor">
+      <path d="M45 95h110a35 35 0 0 0 5-69.6A50 50 0 0 0 64 20a40 40 0 0 0-19 75z"/>
+    </svg>
+    <svg class="absolute top-16 right-12 w-44 h-24 text-white anim-float" style="animation-delay: 1.5s;" viewBox="0 0 200 110" fill="currentColor">
+      <path d="M45 95h110a35 35 0 0 0 5-69.6A50 50 0 0 0 64 20a40 40 0 0 0-19 75z"/>
+    </svg>
+    <svg class="absolute bottom-10 left-1/4 w-40 h-20 text-white/70 anim-float" style="animation-delay: 2.8s;" viewBox="0 0 200 110" fill="currentColor">
+      <path d="M45 95h110a35 35 0 0 0 5-69.6A50 50 0 0 0 64 20a40 40 0 0 0-19 75z"/>
+    </svg>
+  </div>
+
+  <!-- Custom Wallpaper Layer -->
+  <div id="custom-bg-layer" class="fixed inset-0 bg-cover bg-center bg-no-repeat z-0 hidden"></div>
+  <!-- Translucent Readability Scrim -->
+  <div id="bg-scrim" class="fixed inset-0 bg-white/15 backdrop-blur-[1px] z-0 pointer-events-none"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <!-- ==========================================================================
+       MAIN APPLICATION SHELL
+       ========================================================================== -->
+  <div id="app" class="relative z-10 flex flex-col w-full h-screen max-h-screen overflow-hidden">
+
+    <!-- ========================================================================
+         VIEW 1: HOME SCREEN
+         ======================================================================== -->
+    <section id="home-view" class="flex flex-col w-full h-full p-3 sm:p-5 md:p-6 overflow-y-auto">
+      <!-- Top Utility Bar -->
+      <header class="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-4">
+        <div class="luminous-surface flex items-center gap-2 px-4 py-2 rounded-2xl border-2 border-white">
+          <span class="text-2xl drop-shadow">🧠</span>
+          <span class="font-fredoka font-bold text-slate-700 text-base sm:text-lg tracking-wide">ESL Classroom Edition</span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="UI.openVocabModal()" class="btn-toy flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-fredoka font-bold px-4 py-2.5 rounded-2xl border-2 border-amber-200 text-sm sm:text-base">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Vocabulary Library</span>
+          </button>
+
+          <button onclick="UI.toggleFullscreen()" title="Toggle Full Screen" class="btn-toy flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 font-fredoka font-bold px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm sm:text-base">
+            <svg class="w-5 h-5 text-brandBlue" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+            <span class="hidden md:inline">Full Screen</span>
+          </button>
+
+          <button onclick="UI.openSettingsModal()" title="Game Settings" class="btn-toy flex items-center gap-1.5 bg-indigo-500 hover:bg-indigo-400 text-white font-fredoka font-bold px-4 py-2.5 rounded-2xl border-2 border-indigo-300 text-sm sm:text-base">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>Settings</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Hero Title & Subtitle -->
+      <div class="flex-1 flex flex-col items-center justify-center max-w-7xl mx-auto w-full my-auto py-2">
+        <div class="text-center mb-6 sm:mb-9">
+          <div class="luminous-surface inline-block px-8 sm:px-14 py-4 sm:py-6 rounded-[2.25rem] border-4 border-sky-300 ring-4 ring-white/80 mb-3.5">
+            <h1 class="font-fredoka font-bold text-4xl sm:text-6xl md:text-7xl tracking-tight bg-gradient-to-r from-blue-700 via-teal-600 to-orange-600 bg-clip-text text-transparent luminous-title-glow">
+              MEMORY RANDOMIZER
+            </h1>
+          </div>
+          <div>
+            <p class="font-fredoka font-semibold text-xl sm:text-2xl md:text-3xl text-slate-800 bg-white/95 backdrop-blur-sm inline-block px-7 py-2 rounded-full shadow-[0_0_24px_rgba(255,255,255,0.9)] border-2 border-sky-200">
+              "Look carefully. Remember everything. What's missing?"
+            </p>
+          </div>
+        </div>
+
+        <!-- TWO LARGE CLICKABLE GAME-MODE CARDS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-9 w-full max-w-6xl px-2">
+
+          <!-- OPTION 1: TILE MEMORY -->
+          <button onclick="Game.enterMode('tile')" class="group text-left luminous-surface hover:bg-white rounded-[2.25rem] p-6 sm:p-8 border-4 border-orange-400 ring-4 ring-orange-200/60 shadow-[0_10px_0_rgba(234,88,12,0.22),0_0_38px_rgba(251,146,60,0.48)] transition-all duration-200 hover:-translate-y-1.5 active:translate-y-1 flex flex-col justify-between cursor-pointer">
+            <div>
+              <div class="flex items-center justify-between mb-3.5">
+                <span class="bg-gradient-to-r from-orange-500 to-amber-400 text-white font-fredoka font-bold text-sm sm:text-base uppercase tracking-wider px-4 py-1.5 rounded-full shadow-[0_0_14px_rgba(251,146,60,0.7)]">
+                  Option 1
+                </span>
+                <span class="text-orange-500 font-fredoka font-bold text-base sm:text-lg group-hover:translate-x-1 transition-transform">
+                  Play Mode →
+                </span>
+              </div>
+              <h2 class="font-fredoka font-bold text-3xl sm:text-4xl md:text-5xl text-slate-800 mb-2.5">
+                TILE MEMORY
+              </h2>
+              <p class="text-slate-600 font-semibold text-base sm:text-lg mb-5">
+                Colorful framed vocabulary tiles arranged in rows & columns. Spot which framed tiles disappear!
+              </p>
+            </div>
+
+            <!-- Visual Preview Mini-Illustration for Tile Memory -->
+            <div class="bg-gradient-to-br from-sky-100 to-amber-50 rounded-2xl p-4 border-2 border-orange-200 shadow-inner grid grid-cols-4 gap-3">
+              <div class="bg-white rounded-xl p-2.5 border-4 border-rose-400 shadow-[0_0_12px_rgba(251,113,133,0.4)] flex flex-col items-center justify-center aspect-square">
+                <span class="text-3xl sm:text-4xl">☀️</span>
+                <span class="font-fredoka text-xs sm:text-sm font-bold text-slate-700 mt-1">Sunny</span>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border-4 border-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.4)] flex flex-col items-center justify-center aspect-square">
+                <span class="text-3xl sm:text-4xl">🌧️</span>
+                <span class="font-fredoka text-xs sm:text-sm font-bold text-slate-700 mt-1">Rainy</span>
+              </div>
+              <div class="mystery-card rounded-xl p-2.5 shadow-sm flex flex-col items-center justify-center aspect-square">
+                <span class="font-fredoka text-3xl sm:text-4xl font-bold text-amber-600">?</span>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border-4 border-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.4)] flex flex-col items-center justify-center aspect-square">
+                <span class="text-3xl sm:text-4xl">🌬️</span>
+                <span class="font-fredoka text-xs sm:text-sm font-bold text-slate-700 mt-1">Windy</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- OPTION 2: GRID MEMORY -->
+          <button onclick="Game.enterMode('grid')" class="group text-left luminous-surface hover:bg-white rounded-[2.25rem] p-6 sm:p-8 border-4 border-teal-400 ring-4 ring-teal-200/60 shadow-[0_10px_0_rgba(13,148,136,0.22),0_0_38px_rgba(45,212,191,0.52)] transition-all duration-200 hover:-translate-y-1.5 active:translate-y-1 flex flex-col justify-between cursor-pointer">
+            <div>
+              <div class="flex items-center justify-between mb-3.5">
+                <span class="bg-gradient-to-r from-teal-500 to-cyan-400 text-white font-fredoka font-bold text-sm sm:text-base uppercase tracking-wider px-4 py-1.5 rounded-full shadow-[0_0_14px_rgba(45,212,191,0.75)]">
+                  Option 2
+                </span>
+                <span class="text-teal-600 font-fredoka font-bold text-base sm:text-lg group-hover:translate-x-1 transition-transform">
+                  Play Mode →
+                </span>
+              </div>
+              <h2 class="font-fredoka font-bold text-3xl sm:text-4xl md:text-5xl text-slate-800 mb-2.5">
+                GRID MEMORY
+              </h2>
+              <p class="text-slate-600 font-semibold text-base sm:text-lg mb-5">
+                Clean, structured matrix grid (2×2 up to 5×5) inside a luminous game frame with crisp rounded cards.
+              </p>
+            </div>
+
+            <!-- Visual Preview Mini-Illustration for Grid Memory -->
+            <div class="bg-gradient-to-br from-teal-50 to-cyan-100/90 rounded-2xl p-4 border-4 border-teal-300 shadow-[0_0_18px_rgba(45,212,191,0.35)] grid grid-cols-3 gap-2.5">
+              <div class="bg-white rounded-xl p-2 border-2 border-teal-200 shadow-sm flex flex-col items-center justify-center">
+                <span class="text-2xl sm:text-3xl">🦁</span>
+                <span class="font-fredoka text-xs font-bold text-slate-700">Lion</span>
+              </div>
+              <div class="bg-white rounded-xl p-2 border-2 border-teal-200 shadow-sm flex flex-col items-center justify-center">
+                <span class="text-2xl sm:text-3xl">🐘</span>
+                <span class="font-fredoka text-xs font-bold text-slate-700">Elephant</span>
+              </div>
+              <div class="mystery-card rounded-xl p-2 shadow-sm flex flex-col items-center justify-center">
+                <span class="font-fredoka text-2xl sm:text-3xl font-bold text-amber-600">?</span>
+              </div>
+              <div class="bg-white rounded-xl p-2 border-2 border-teal-200 shadow-sm flex flex-col items-center justify-center">
+                <span class="text-2xl sm:text-3xl">🐒</span>
+                <span class="font-fredoka text-xs font-bold text-slate-700">Monkey</span>
+              </div>
+              <div class="bg-white rounded-xl p-2 border-2 border-teal-200 shadow-sm flex flex-col items-center justify-center">
+                <span class="text-2xl sm:text-3xl">🐯</span>
+                <span class="font-fredoka text-xs font-bold text-slate-700">Tiger</span>
+              </div>
+              <div class="bg-white rounded-xl p-2 border-2 border-teal-200 shadow-sm flex flex-col items-center justify-center">
+                <span class="text-2xl sm:text-3xl">🐰</span>
+                <span class="font-fredoka text-xs font-bold text-slate-700">Rabbit</span>
+              </div>
+            </div>
+          </button>
+
+        </div>
+
+        <!-- Quick Active Topic Footer Pill -->
+        <div class="luminous-surface mt-5 sm:mt-7 flex flex-wrap items-center justify-center gap-3 px-5 py-2.5 rounded-2xl border-2 border-white">
+          <span class="text-sm font-bold text-slate-500 uppercase tracking-wider">Current Topic:</span>
+          <span id="home-active-topic" class="font-fredoka font-bold text-brandBlue text-base sm:text-lg">Weather (8 words)</span>
+          <button onclick="UI.openVocabModal()" class="text-xs sm:text-sm font-bold bg-sky-100 hover:bg-sky-200 text-sky-700 px-3 py-1 rounded-xl transition shadow-sm">
+            Change Topic
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         VIEW 2: GAMEPLAY & SETUP WORKSPACE (TILE MEMORY & GRID MEMORY)
+         ======================================================================== -->
+    <section id="game-view" class="hidden flex-col w-full h-full overflow-hidden">
+
+      <!-- TOP HEADER & SETUP BAR -->
+      <header class="bg-white/95 backdrop-blur-md border-b-2 border-sky-200 px-2.5 sm:px-4 py-2 shadow-[0_4px_24px_rgba(56,189,248,0.22)] z-20 shrink-0">
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+
+          <!-- Left: Home, Mode Badge & Topic Selector -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="Game.goHome()" class="btn-toy bg-slate-100 hover:bg-slate-200 text-slate-800 font-fredoka font-bold px-3 py-1.5 rounded-xl border border-slate-300 flex items-center gap-1.5 text-sm">
+              <span>🏠</span>
+              <span class="hidden sm:inline">HOME</span>
+            </button>
+
+            <div id="mode-badge" class="font-fredoka font-bold text-sm sm:text-base px-3 py-1.5 rounded-xl bg-orange-500 text-white shadow-sm">
+              TILE MEMORY
+            </div>
+
+            <!-- Topic Selector Dropdown -->
+            <div class="flex items-center gap-1 bg-sky-50 border-2 border-sky-200 rounded-xl px-2 py-1">
+              <span class="text-xs font-extrabold text-sky-700 uppercase hidden md:inline">Topic:</span>
+              <select id="game-topic-select" onchange="Game.changeTopic(this.value)" class="bg-transparent font-fredoka font-bold text-slate-800 text-sm focus:outline-none cursor-pointer max-w-[145px] sm:max-w-[200px]">
+              </select>
+              <button onclick="UI.openVocabModal()" title="Manage Vocabulary" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold px-2 py-1 rounded-lg ml-1">
+                + Edit
+              </button>
+            </div>
+          </div>
+
+          <!-- Center: Mode-Specific Setup Options -->
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <!-- Display Mode -->
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" title="Display Mode">
+              <button data-display="both" onclick="Game.setDisplayMode('both')" class="display-opt-btn px-2.5 py-1 rounded-lg font-fredoka font-bold text-xs sm:text-sm transition">
+                🖼️+🔤 Both
+              </button>
+              <button data-display="image" onclick="Game.setDisplayMode('image')" class="display-opt-btn px-2.5 py-1 rounded-lg font-fredoka font-bold text-xs sm:text-sm transition">
+                🖼️ Image
+              </button>
+              <button data-display="word" onclick="Game.setDisplayMode('word')" class="display-opt-btn px-2.5 py-1 rounded-lg font-fredoka font-bold text-xs sm:text-sm transition">
+                🔤 Words
+              </button>
+            </div>
+
+            <!-- Missing Count -->
+            <div class="flex items-center gap-1 bg-amber-50 px-2.5 py-1 rounded-xl border-2 border-amber-200">
+              <span class="text-xs font-extrabold text-amber-800">Hide:</span>
+              <button data-missing="1" onclick="Game.setMissingCount(1)" class="missing-opt-btn w-7 h-7 rounded-lg font-fredoka font-bold text-sm transition">1</button>
+              <button data-missing="2" onclick="Game.setMissingCount(2)" class="missing-opt-btn w-7 h-7 rounded-lg font-fredoka font-bold text-sm transition">2</button>
+              <button data-missing="3" onclick="Game.setMissingCount(3)" class="missing-opt-btn w-7 h-7 rounded-lg font-fredoka font-bold text-sm transition">3</button>
+              <button id="btn-missing-all" data-missing="all" onclick="Game.setMissingCount('all')" class="missing-opt-btn hidden px-2.5 h-7 rounded-lg font-fredoka font-bold text-xs sm:text-sm transition">All</button>
+            </div>
+
+            <!-- Shuffle vs Keep Original -->
+            <button id="btn-shuffle-toggle" onclick="Game.toggleShuffle()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-fredoka font-bold text-xs sm:text-sm border-2 transition cursor-pointer">
+              <span id="shuffle-icon">🔀</span>
+              <span id="shuffle-label">Shuffle: ON</span>
+            </button>
+
+            <!-- Grid Size Selector (Visible ONLY in Grid Memory Mode) -->
+            <div id="grid-size-control" class="hidden items-center gap-1.5 bg-teal-50 px-2.5 py-1 rounded-xl border-2 border-teal-200">
+              <span class="text-xs font-extrabold text-teal-800">Grid:</span>
+              <select id="grid-size-select" onchange="Game.setGridSize(this.value)" class="bg-transparent font-fredoka font-bold text-teal-900 text-sm focus:outline-none cursor-pointer">
+                <option value="2x2">2 × 2 (4)</option>
+                <option value="3x2">3 × 2 (6)</option>
+                <option value="3x3">3 × 3 (9)</option>
+                <option value="3x4" selected>3 × 4 (12)</option>
+                <option value="4x3">4 × 3 (12)</option>
+                <option value="4x4">4 × 4 (16)</option>
+                <option value="4x5">4 × 5 (20)</option>
+                <option value="5x5">5 × 5 (25)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Right: Timer Pill, Scoreboard Toggle, Fullscreen, Settings -->
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <!-- Compact Timer Widget -->
+            <div id="timer-widget" class="hidden items-center gap-1.5 bg-slate-900 text-white px-3 py-1 rounded-xl shadow-sm border-2 border-slate-700">
+              <span class="text-amber-400 text-sm">⏱️</span>
+              <span id="timer-display" class="font-fredoka font-bold text-base sm:text-lg tracking-wider text-amber-300 min-w-[52px] text-center">00:30</span>
+              <button id="btn-timer-start" onclick="Timer.toggle()" title="Start/Pause Timer" class="bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-bold px-2 py-1 rounded-lg">▶</button>
+              <button onclick="Timer.reset()" title="Reset Timer" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2 py-1 rounded-lg">↺</button>
+            </div>
+
+            <button onclick="Scoreboard.toggleVisibility()" id="btn-toggle-scoreboard" class="btn-toy bg-purple-100 hover:bg-purple-200 text-purple-900 font-fredoka font-bold px-2.5 py-1.5 rounded-xl border border-purple-300 text-xs sm:text-sm flex items-center gap-1">
+              <span>🏆</span>
+              <span class="hidden lg:inline">Scores</span>
+            </button>
+
+            <button onclick="UI.toggleFullscreen()" title="Full Screen" class="btn-toy bg-white hover:bg-slate-50 text-slate-700 p-2 rounded-xl border border-slate-300">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 text-brandBlue" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+            </button>
+
+            <button onclick="UI.openSettingsModal()" title="Settings" class="btn-toy bg-indigo-500 hover:bg-indigo-400 text-white p-2 rounded-xl border border-indigo-300">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- STATUS BANNER & TIME'S UP ALERT -->
+      <div class="w-full px-3 pt-2 shrink-0 flex items-center justify-center gap-3">
+        <div id="round-status-banner" class="luminous-surface px-4 py-1 rounded-full border-2 border-sky-300 flex items-center gap-2 text-sm sm:text-base font-fredoka font-bold text-slate-700">
+          <span id="round-counter-badge" class="bg-gradient-to-r from-blue-500 to-cyan-400 text-white text-xs px-2.5 py-0.5 rounded-full shadow-[0_0_12px_rgba(56,189,248,0.65)]">Round 1</span>
+          <span id="status-instruction">Study the vocabulary carefully!</span>
+        </div>
+
+        <div id="times-up-banner" class="hidden bg-rose-500 text-white font-fredoka font-bold px-4 py-1 rounded-full shadow-[0_0_24px_rgba(244,63,94,0.85)] animate-bounce text-sm sm:text-base">
+          ⏰ Time's Up! What's missing?
+        </div>
+      </div>
+
+      <!-- MAIN PLAYGROUND AREA (Board + Optional Docked Scoreboard) -->
+      <main class="flex-1 flex flex-col lg:flex-row w-full max-w-[1600px] mx-auto px-3 sm:px-5 py-2 gap-3 overflow-hidden min-h-0">
+
+        <!-- VOCABULARY BOARD / GRID CONTAINER -->
+        <div id="board-wrapper" class="flex-1 flex items-center justify-center w-full h-full overflow-hidden min-h-0 p-1">
+          <div id="vocabulary-board" class="w-full h-full flex items-center justify-center">
+            <!-- Dynamically Rendered Tiles or Grid Cards -->
+          </div>
+        </div>
+
+        <!-- TEACHER MANUAL SCOREBOARD PANEL -->
+        <aside id="scoreboard-panel" class="luminous-surface w-full lg:w-72 xl:w-80 rounded-3xl border-4 border-purple-300 ring-2 ring-white/80 shadow-[0_8px_0_rgba(126,34,206,0.18),0_0_32px_rgba(192,132,252,0.45)] p-3 flex flex-col shrink-0 max-h-[34vh] lg:max-h-full overflow-y-auto">
+          <div class="flex items-center justify-between pb-2 mb-2 border-b-2 border-purple-100">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xl drop-shadow">🏆</span>
+              <h3 class="font-fredoka font-bold text-lg text-slate-800">Scoreboard</h3>
+            </div>
+            <div class="flex items-center gap-1">
+              <select id="team-count-select" onchange="Scoreboard.setTeamCount(Number(this.value))" class="bg-purple-50 border border-purple-200 rounded-lg px-2 py-0.5 font-fredoka font-bold text-xs text-purple-900 cursor-pointer">
+                <option value="1">1 Team</option>
+                <option value="2" selected>2 Teams</option>
+                <option value="3">3 Teams</option>
+                <option value="4">4 Teams</option>
+              </select>
+              <button onclick="Scoreboard.resetAll()" title="Reset All Scores" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs px-2 py-1 rounded-lg">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div id="teams-container" class="grid grid-cols-2 lg:grid-cols-1 gap-2 flex-1 overflow-y-auto pr-0.5">
+            <!-- Team Cards Injected Here -->
+          </div>
+        </aside>
+      </main>
+
+      <!-- BOTTOM SMARTBOARD TEACHER CONTROL BAR -->
+      <footer class="bg-white/95 backdrop-blur-md border-t-2 border-sky-200 px-3 py-2.5 sm:py-3 shadow-[0_-4px_26px_rgba(56,189,248,0.24)] z-20 shrink-0">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+
+          <button id="btn-start-game" onclick="Game.startOrShowAll()" class="btn-toy bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-white font-fredoka font-bold text-sm sm:text-lg px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl border-2 border-emerald-200 shadow-[0_5px_0_rgba(6,95,70,0.35),0_0_24px_rgba(52,211,153,0.65)] flex items-center gap-2">
+            <span>👀</span>
+            <span>SHOW ITEMS</span>
+          </button>
+
+          <button id="btn-hide-items" onclick="Game.hideItems()" class="btn-toy bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-fredoka font-bold text-sm sm:text-lg px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl border-2 border-amber-200 shadow-[0_5px_0_rgba(180,83,9,0.35),0_0_24px_rgba(251,191,36,0.65)] flex items-center gap-2">
+            <span>🙈</span>
+            <span>HIDE ITEMS</span>
+          </button>
+
+          <button id="btn-reveal-answers" onclick="Game.revealAnswers()" class="btn-toy bg-gradient-to-b from-sky-400 to-blue-600 hover:from-sky-300 hover:to-blue-500 text-white font-fredoka font-bold text-sm sm:text-lg px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl border-2 border-sky-200 shadow-[0_5px_0_rgba(30,64,175,0.35),0_0_24px_rgba(56,189,248,0.7)] flex items-center gap-2">
+            <span>✨</span>
+            <span>REVEAL ANSWERS</span>
+          </button>
+
+          <button id="btn-next-round" onclick="Game.nextRound()" class="btn-toy bg-gradient-to-b from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white font-fredoka font-bold text-sm sm:text-lg px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl border-2 border-purple-200 shadow-[0_5px_0_rgba(67,56,202,0.35),0_0_24px_rgba(168,85,247,0.65)] flex items-center gap-2">
+            <span>🎲</span>
+            <span>NEXT ROUND</span>
+          </button>
+
+          <button id="btn-reset-round" onclick="Game.resetRound()" class="btn-toy bg-gradient-to-b from-white to-slate-100 hover:to-slate-200 text-slate-800 font-fredoka font-bold text-sm sm:text-base px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl border-2 border-slate-300 flex items-center gap-1.5">
+            <span>🔄</span>
+            <span>RESET ROUND</span>
+          </button>
+
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 1: VOCABULARY LIBRARY & CONTENT MANAGEMENT
+       ========================================================================== -->
+  <div id="vocab-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-[2rem] shadow-2xl border-4 border-amber-400 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="bg-amber-400 px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📚</span>
+          <h2 class="font-fredoka font-bold text-xl sm:text-2xl text-slate-900">Vocabulary Library & Lesson Manager</h2>
+        </div>
+        <button onclick="UI.closeVocabModal()" class="bg-white/90 hover:bg-white text-slate-800 font-fredoka font-bold w-9 h-9 rounded-full flex items-center justify-center shadow">✕</button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+        <!-- Left Sidebar: Saved & Preset Sets -->
+        <div class="w-full md:w-72 bg-amber-50/70 border-b md:border-b-0 md:border-r-2 border-amber-200 p-4 flex flex-col gap-3 overflow-y-auto max-h-48 md:max-h-none">
+          <button onclick="VocabManager.createNewSet()" class="btn-toy w-full bg-emerald-500 hover:bg-emerald-400 text-white font-fredoka font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-1.5">
+            <span>＋</span> Create New Set
+          </button>
+
+          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mt-1">Available Sets</div>
+          <div id="vocab-sets-list" class="flex flex-col gap-1.5">
+            <!-- Sets injected dynamically -->
+          </div>
+
+          <!-- JSON Import / Export Tools -->
+          <div class="mt-auto pt-3 border-t border-amber-200 flex flex-col gap-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">JSON Import / Export</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="VocabManager.exportCurrentJSON()" class="bg-white hover:bg-amber-100 text-slate-800 font-bold text-xs py-2 px-2 rounded-xl border border-amber-300 shadow-sm">
+                ⬇ Export JSON
+              </button>
+              <label class="bg-white hover:bg-amber-100 text-slate-800 font-bold text-xs py-2 px-2 rounded-xl border border-amber-300 shadow-sm text-center cursor-pointer">
+                ⬆ Import JSON
+                <input type="file" accept=".json,application/json" onchange="VocabManager.importJSONFile(event)" class="hidden" />
+              </label>
+            </div>
+            <button onclick="VocabManager.downloadSampleJSON()" class="text-xs font-bold text-brandBlue hover:underline text-left">
+              📄 Download Sample JSON Template
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Pane: Edit Selected Set -->
+        <div class="flex-1 p-4 sm:p-5 flex flex-col overflow-y-auto gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <div class="flex-1 min-w-[200px]">
+              <label class="block text-xs font-extrabold text-slate-500 uppercase mb-1">Lesson Set Title</label>
+              <input id="edit-set-title" type="text" oninput="VocabManager.updateSetTitle(this.value)" class="w-full font-fredoka font-bold text-lg sm:text-xl text-slate-800 bg-slate-100 border-2 border-slate-200 focus:border-brandBlue focus:bg-white rounded-xl px-3 py-1.5 outline-none" />
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btn-delete-set" onclick="VocabManager.deleteCurrentSet()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-fredoka font-bold text-sm px-3.5 py-2 rounded-xl">
+                🗑 Delete Set
+              </button>
+              <button onclick="VocabManager.useCurrentSetAndClose()" class="btn-toy bg-brandBlue hover:bg-blue-500 text-white font-fredoka font-bold text-sm sm:text-base px-5 py-2 rounded-xl">
+                ✔ Use This Set
+              </button>
+            </div>
+          </div>
+
+          <!-- Add New Vocabulary Item Form -->
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5">
+            <div class="font-fredoka font-bold text-sky-900 text-sm mb-2">➕ Add Vocabulary Item</div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Word *</label>
+                <input id="new-item-word" type="text" placeholder="e.g., butterfly" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-brandBlue" />
+              </div>
+
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Image URL (or upload →)</label>
+                <input id="new-item-url" type="text" placeholder="https://... or emoji 🦋" oninput="VocabManager.previewNewImageURL(this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:border-brandBlue" />
+              </div>
+
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Upload Image</label>
+                <label class="block w-full bg-white hover:bg-slate-50 border border-dashed border-sky-400 text-sky-700 font-bold text-xs py-2 px-2 rounded-xl text-center cursor-pointer truncate">
+                  📁 Choose File
+                  <input id="new-item-file" type="file" accept="image/png,image/jpeg,image/jpg,image/webp" onchange="VocabManager.handleImageUpload(event)" class="hidden" />
+                </label>
+              </div>
+
+              <div class="sm:col-span-2">
+                <button onclick="VocabManager.addItemToCurrentSet()" class="btn-toy w-full bg-emerald-500 hover:bg-emerald-400 text-white font-fredoka font-bold py-2 px-3 rounded-xl text-sm">
+                  Add Item
+                </button>
+              </div>
+            </div>
+
+            <!-- Optional Hint & Live Image Preview -->
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <input id="new-item-hint" type="text" placeholder="Optional description or hint (e.g., 'It has colorful wings')" class="flex-1 min-w-[200px] bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs outline-none focus:border-brandBlue" />
+              <div id="new-item-preview-box" class="flex items-center gap-2 text-xs font-bold text-slate-600">
+                <!-- Thumbnail preview or error message injected here -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Items List in Current Set -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-fredoka font-bold text-slate-700 text-base">Vocabulary Items (<span id="current-set-count">0</span>)</span>
+              <span class="text-xs text-slate-500 font-semibold">Tip: Minimum 2 items recommended for gameplay</span>
+            </div>
+            <div id="vocab-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <!-- Vocabulary Cards Injected Here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: GAME SETTINGS PANEL (GEAR ICON)
+       ========================================================================== -->
+  <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-[2rem] shadow-2xl border-4 border-indigo-400 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="bg-indigo-500 px-5 py-3.5 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">⚙️</span>
+          <h2 class="font-fredoka font-bold text-xl sm:text-2xl">Classroom Game Settings</h2>
+        </div>
+        <button onclick="UI.closeSettingsModal()" class="bg-white/20 hover:bg-white/30 text-white font-fredoka font-bold w-9 h-9 rounded-full flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-5 overflow-y-auto space-y-6">
+
+        <!-- A. Fullscreen & Display -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-fredoka font-bold text-lg text-slate-800">🖥️ Smartboard Full Screen</h3>
+            <p class="text-xs text-slate-500 font-semibold">Expand the activity to fill your ViewBoard or projector screen.</p>
+          </div>
+          <button onclick="UI.toggleFullscreen()" id="settings-fullscreen-btn" class="btn-toy bg-brandBlue text-white font-fredoka font-bold px-5 py-2.5 rounded-xl text-sm">
+            Toggle Full Screen
+          </button>
+        </div>
+
+        <!-- B. Countdown Timer Settings -->
+        <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-fredoka font-bold text-lg text-slate-800">⏱️ Countdown Timer</h3>
+              <p class="text-xs text-slate-600 font-semibold">Choose a countdown duration for student recall rounds.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="Timer.toggle()" class="bg-emerald-500 text-white font-fredoka font-bold px-3 py-1.5 rounded-xl text-xs">Start / Pause</button>
+              <button onclick="Timer.reset()" class="bg-slate-700 text-white font-fredoka font-bold px-3 py-1.5 rounded-xl text-xs">Reset</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="timer-presets-grid">
+            <button data-sec="0" onclick="Timer.setDuration(0)" class="timer-preset-btn py-2 px-3 rounded-xl font-fredoka font-bold text-sm border-2 transition">No Timer</button>
+            <button data-sec="10" onclick="Timer.setDuration(10)" class="timer-preset-btn py-2 px-3 rounded-xl font-fredoka font-bold text-sm border-2 transition">10 seconds</button>
+            <button data-sec="15" onclick="Timer.setDuration(15)" class="timer-preset-btn py-2 px-3 rounded-xl font-fredoka font-bold text-sm border-2 transition">15 seconds</button>
+            <button data-sec="25" onclick="Timer.setDuration(25)" class="timer-preset-btn py-2 px-3 rounded-xl font-fredoka font-bold text-sm border-2 transition">25 seconds</button>
+            <button data-sec="30" onclick="Timer.setDuration(30)" class="timer-preset-btn py-2 px-3 rounded-xl font-fredoka font-bold text-sm border-2 transition">30 seconds</button>
+            <button data-sec="60" onclick="Timer.setDuration(60)" class="timer-preset-btn py-2 px-3 rounded-xl font-fredoka font-bold text-sm border-2 transition">1 minute</button>
+            <button data-sec="120" onclick="Timer.setDuration(120)" class="timer-preset-btn py-2 px-3 rounded-xl font-fredoka font-bold text-sm border-2 transition">2 minutes</button>
+            <button data-sec="180" onclick="Timer.setDuration(180)" class="timer-preset-btn py-2 px-3 rounded-xl font-fredoka font-bold text-sm border-2 transition">3 minutes</button>
+          </div>
+        </div>
+
+        <!-- C. Music & Sound Effects -->
+        <div class="bg-purple-50/70 rounded-2xl p-4 border border-purple-200 space-y-3">
+          <h3 class="font-fredoka font-bold text-lg text-slate-800">🎵 Music & Sound Effects</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Sound Effects Toggle -->
+            <div class="bg-white p-3 rounded-xl border border-purple-200 flex items-center justify-between">
+              <div>
+                <div class="font-fredoka font-bold text-sm text-slate-800">Sound Effects</div>
+                <div class="text-xs text-slate-500">Chimes on hide, reveal & timer</div>
+              </div>
+              <button id="btn-sfx-toggle" onclick="AudioEngine.toggleSFX()" class="px-4 py-1.5 rounded-xl font-fredoka font-bold text-sm transition">
+                ON
+              </button>
+            </div>
+
+            <!-- Background Music Play/Pause -->
+            <div class="bg-white p-3 rounded-xl border border-purple-200 flex items-center justify-between">
+              <div>
+                <div class="font-fredoka font-bold text-sm text-slate-800">Background Music</div>
+                <div class="text-xs text-slate-500">Manual start only</div>
+              </div>
+              <button id="btn-music-toggle" onclick="AudioEngine.toggleMusic()" class="px-4 py-1.5 rounded-xl font-fredoka font-bold text-sm transition">
+                ▶ Play
+              </button>
+            </div>
+          </div>
+
+          <!-- Volume Slider & Custom Music Upload -->
+          <div class="bg-white p-3 rounded-xl border border-purple-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 flex-1 min-w-[180px]">
+              <span class="text-sm font-bold text-slate-700">🔊 Volume:</span>
+              <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.5" oninput="AudioEngine.setVolume(this.value)" class="flex-1 accent-purple-600 cursor-pointer" />
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label class="bg-purple-100 hover:bg-purple-200 text-purple-900 font-fredoka font-bold text-xs px-3 py-2 rounded-xl cursor-pointer">
+                🎶 Upload Custom Audio
+                <input type="file" accept="audio/*" onchange="AudioEngine.uploadCustomMusic(event)" class="hidden" />
+              </label>
+              <button id="btn-reset-music" onclick="AudioEngine.resetToDefaultMusic()" class="hidden text-xs font-bold text-slate-500 hover:text-slate-800 underline">
+                Default
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- D. Background Wallpaper Customization -->
+        <div class="bg-sky-50/70 rounded-2xl p-4 border border-sky-200 space-y-3">
+          <h3 class="font-fredoka font-bold text-lg text-slate-800">🎨 Background Wallpaper</h3>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            <button onclick="Wallpaper.setPreset('sky')" class="h-12 rounded-xl bg-preset-sky border-2 border-slate-300 font-fredoka font-bold text-xs text-slate-800 shadow-sm">Sky</button>
+            <button onclick="Wallpaper.setPreset('mint')" class="h-12 rounded-xl bg-preset-mint border-2 border-slate-300 font-fredoka font-bold text-xs text-slate-800 shadow-sm">Mint</button>
+            <button onclick="Wallpaper.setPreset('sunset')" class="h-12 rounded-xl bg-preset-sunset border-2 border-slate-300 font-fredoka font-bold text-xs text-slate-800 shadow-sm">Sunset</button>
+            <button onclick="Wallpaper.setPreset('cream')" class="h-12 rounded-xl bg-preset-cream border-2 border-slate-300 font-fredoka font-bold text-xs text-slate-800 shadow-sm">Cream</button>
+            <button onclick="Wallpaper.setPreset('ocean')" class="h-12 rounded-xl bg-preset-ocean border-2 border-slate-300 font-fredoka font-bold text-xs text-white shadow-sm">Ocean</button>
+            <button onclick="Wallpaper.setPreset('starry')" class="h-12 rounded-xl bg-preset-starry border-2 border-slate-300 font-fredoka font-bold text-xs text-white shadow-sm">Night</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <input id="custom-bg-url" type="text" placeholder="Paste background image URL..." class="flex-1 min-w-[180px] bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs outline-none focus:border-brandBlue" />
+            <button onclick="Wallpaper.applyURL()" class="bg-brandBlue text-white font-fredoka font-bold text-xs px-3.5 py-2 rounded-xl">Apply URL</button>
+            <label class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-fredoka font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer">
+              📁 Upload Image
+              <input type="file" accept="image/*" onchange="Wallpaper.uploadImage(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end">
+        <button onclick="UI.closeSettingsModal()" class="btn-toy bg-indigo-500 text-white font-fredoka font-bold px-6 py-2 rounded-xl">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       JAVASCRIPT APPLICATION ARCHITECTURE
+       ========================================================================== -->
+  <script>
+    /**
+     * ==========================================================================
+     * 1. BUILT-IN PRESET VOCABULARY LIBRARY (With Rich Emoji/SVG Artwork)
+     * ==========================================================================
+     */
+    const PRESET_VOCABULARY_SETS = [
+      {
+        id: 'preset-weather',
+        title: 'Weather',
+        isPreset: true,
+        items: [
+          { word: 'sunny', image: '☀️', hint: 'Bright sun in the sky' },
+          { word: 'rainy', image: '🌧️', hint: 'Water drops falling from clouds' },
+          { word: 'cloudy', image: '☁️', hint: 'Many white or grey clouds' },
+          { word: 'windy', image: '🌬️', hint: 'Strong blowing air' },
+          { word: 'hot', image: '🥵', hint: 'Very high temperature' },
+          { word: 'cold', image: '🥶', hint: 'Freezing low temperature' },
+          { word: 'cool', image: '🍃', hint: 'Pleasantly chilly breeze' },
+          { word: 'warm', image: '🌤️', hint: 'Cozy and mildly hot' }
+        ]
+      },
+      {
+        id: 'preset-feelings',
+        title: 'Feelings',
+        isPreset: true,
+        items: [
+          { word: 'happy', image: '😄', hint: 'Smiling and joyful' },
+          { word: 'sad', image: '😢', hint: 'Feeling unhappy or crying' },
+          { word: 'angry', image: '😠', hint: 'Mad or upset' },
+          { word: 'tired', image: '😴', hint: 'Sleepy and needing rest' },
+          { word: 'hungry', image: '🤤', hint: 'Wanting food to eat' },
+          { word: 'thirsty', image: '🥤', hint: 'Needing water to drink' },
+          { word: 'full', image: '😌', hint: 'Ate enough food' }
+        ]
+      },
+      {
+        id: 'preset-animals',
+        title: 'Animals',
+        isPreset: true,
+        items: [
+          { word: 'cat', image: '🐱', hint: 'Says meow' },
+          { word: 'dog', image: '🐶', hint: 'Says woof' },
+          { word: 'elephant', image: '🐘', hint: 'Big grey animal with a trunk' },
+          { word: 'lion', image: '🦁', hint: 'King of the jungle' },
+          { word: 'monkey', image: '🐒', hint: 'Loves bananas and climbing' },
+          { word: 'tiger', image: '🐯', hint: 'Orange cat with black stripes' },
+          { word: 'rabbit', image: '🐰', hint: 'Long ears and hops' }
+        ]
+      },
+      {
+        id: 'preset-food',
+        title: 'Food',
+        isPreset: true,
+        items: [
+          { word: 'apple', image: '🍎', hint: 'Crunchy red fruit' },
+          { word: 'banana', image: '🍌', hint: 'Yellow curved fruit' },
+          { word: 'pizza', image: '🍕', hint: 'Round slice with cheese' },
+          { word: 'hamburger', image: '🍔', hint: 'Patty inside a bun' },
+          { word: 'rice', image: '🍚', hint: 'White grains in a bowl' },
+          { word: 'noodles', image: '🍜', hint: 'Long pasta strands' }
+        ]
+      },
+      {
+        id: 'preset-school',
+        title: 'School Supplies',
+        isPreset: true,
+        items: [
+          { word: 'pencil', image: '✏️', hint: 'Used for writing and drawing' },
+          { word: 'ruler', image: '📏', hint: 'Measures straight lines' },
+          { word: 'eraser', image: '🧼', hint: 'Removes pencil marks' },
+          { word: 'notebook', image: '📓', hint: 'Book with lined pages' },
+          { word: 'schoolbag', image: '🎒', hint: 'Carry books on your back' }
+        ]
+      },
+      {
+        id: 'preset-places',
+        title: 'Places',
+        isPreset: true,
+        items: [
+          { word: 'bank', image: '🏦', hint: 'Where money is kept' },
+          { word: 'park', image: '🏞️', hint: 'Trees, grass, and playground' },
+          { word: 'hospital', image: '🏥', hint: 'Where doctors help sick people' },
+          { word: 'library', image: '📚', hint: 'Quiet place to read books' },
+          { word: 'supermarket', image: '🛒', hint: 'Big store to buy groceries' },
+          { word: 'museum', image: '🏛️', hint: 'See art and history' }
+        ]
+      }
+    ];
+
+    // Kid-friendly colorful luminous frame border palette for Tile Memory
+    const TILE_FRAME_COLORS = [
+      'border-rose-400 bg-gradient-to-b from-white to-rose-50/80 shadow-[0_6px_0_rgba(225,29,72,0.22),0_0_24px_rgba(251,113,133,0.45)]',
+      'border-sky-400 bg-gradient-to-b from-white to-sky-50/80 shadow-[0_6px_0_rgba(2,132,199,0.22),0_0_24px_rgba(56,189,248,0.45)]',
+      'border-amber-400 bg-gradient-to-b from-white to-amber-50/80 shadow-[0_6px_0_rgba(217,119,6,0.22),0_0_24px_rgba(251,191,36,0.45)]',
+      'border-emerald-400 bg-gradient-to-b from-white to-emerald-50/80 shadow-[0_6px_0_rgba(5,150,105,0.22),0_0_24px_rgba(52,211,153,0.45)]',
+      'border-purple-400 bg-gradient-to-b from-white to-purple-50/80 shadow-[0_6px_0_rgba(126,34,206,0.22),0_0_24px_rgba(192,132,252,0.45)]',
+      'border-orange-400 bg-gradient-to-b from-white to-orange-50/80 shadow-[0_6px_0_rgba(234,88,12,0.22),0_0_24px_rgba(251,146,60,0.45)]',
+      'border-teal-400 bg-gradient-to-b from-white to-teal-50/80 shadow-[0_6px_0_rgba(13,148,136,0.22),0_0_24px_rgba(45,212,191,0.45)]',
+      'border-pink-400 bg-gradient-to-b from-white to-pink-50/80 shadow-[0_6px_0_rgba(219,39,119,0.22),0_0_24px_rgba(244,114,182,0.45)]'
+    ];
+
+    /**
+     * ==========================================================================
+     * 2. STORAGE SERVICE (localStorage + IndexedDB for Large Uploaded Images)
+     * ==========================================================================
+     */
+    const Storage = {
+      KEYS: {
+        CUSTOM_SETS: 'mr_custom_vocab_sets_v1',
+        ACTIVE_SET_ID: 'mr_active_vocab_id_v1',
+        SETTINGS: 'mr_settings_v1',
+        SCOREBOARD: 'mr_scoreboard_v1'
+      },
+
+      saveCustomSets(sets) {
+        try {
+          localStorage.setItem(this.KEYS.CUSTOM_SETS, JSON.stringify(sets));
+        } catch (e) {
+          console.warn('Storage quota warning:', e);
+          UI.toast('Storage nearly full! Consider using smaller images or JSON export.', 'error');
+        }
+      },
+
+      loadCustomSets() {
+        try {
+          const raw = localStorage.getItem(this.KEYS.CUSTOM_SETS);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      },
+
+      saveActiveSetId(id) {
+        try { localStorage.setItem(this.KEYS.ACTIVE_SET_ID, id); } catch (e) {}
+      },
+
+      loadActiveSetId() {
+        return localStorage.getItem(this.KEYS.ACTIVE_SET_ID) || 'preset-weather';
+      },
+
+      saveSettings(settings) {
+        try { localStorage.setItem(this.KEYS.SETTINGS, JSON.stringify(settings)); } catch (e) {}
+      },
+
+      loadSettings() {
+        try {
+          const raw = localStorage.getItem(this.KEYS.SETTINGS);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      },
+
+      saveScoreboard(data) {
+        try { localStorage.setItem(this.KEYS.SCOREBOARD, JSON.stringify(data)); } catch (e) {}
+      },
+
+      loadScoreboard() {
+        try {
+          const raw = localStorage.getItem(this.KEYS.SCOREBOARD);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 3. WEB AUDIO SYNTHESIZER & CUSTOM MUSIC ENGINE
+     * ==========================================================================
+     */
+    const AudioEngine = {
+      ctx: null,
+      sfxEnabled: true,
+      musicPlaying: false,
+      volume: 0.5,
+      musicInterval: null,
+      customAudioEl: null,
+      noteStep: 0,
+
+      initContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      playTone(freq, type = 'sine', duration = 0.2, delay = 0, gainVal = 0.25) {
+        if (!this.sfxEnabled) return;
+        try {
+          this.initContext();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal * this.volume, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      },
+
+      playStart() {
+        this.playTone(523.25, 'triangle', 0.16, 0, 0.25);     // C5
+        this.playTone(659.25, 'triangle', 0.16, 0.08, 0.25);  // E5
+        this.playTone(783.99, 'triangle', 0.25, 0.16, 0.28);  // G5
+      },
+
+      playHide() {
+        this.playTone(659.25, 'sine', 0.15, 0, 0.24);
+        this.playTone(440.00, 'sine', 0.22, 0.09, 0.24);
+      },
+
+      playReveal() {
+        this.playTone(523.25, 'triangle', 0.14, 0, 0.25);
+        this.playTone(659.25, 'triangle', 0.14, 0.07, 0.25);
+        this.playTone(783.99, 'triangle', 0.14, 0.14, 0.25);
+        this.playTone(1046.50, 'triangle', 0.35, 0.21, 0.3);
+      },
+
+      playTimesUp() {
+        this.playTone(440, 'square', 0.18, 0, 0.2);
+        this.playTone(440, 'square', 0.18, 0.24, 0.2);
+        this.playTone(349.23, 'square', 0.4, 0.48, 0.22);
+      },
+
+      toggleSFX() {
+        this.sfxEnabled = !this.sfxEnabled;
+        this.updateUI();
+        if (this.sfxEnabled) this.playStart();
+      },
+
+      toggleMusic() {
+        if (this.musicPlaying) {
+          this.stopMusic();
+        } else {
+          this.startMusic();
+        }
+      },
+
+      startMusic() {
+        this.musicPlaying = true;
+        if (this.customAudioEl) {
+          this.customAudioEl.volume = this.volume;
+          this.customAudioEl.play().catch(() => {});
+        } else {
+          this.initContext();
+          const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46];
+          this.noteStep = 0;
+          clearInterval(this.musicInterval);
+          this.musicInterval = setInterval(() => {
+            if (!this.musicPlaying) return;
+            const note = melody[this.noteStep % melody.length];
+            this.playMusicNote(note);
+            this.noteStep++;
+          }, 480);
+        }
+        this.updateUI();
+      },
+
+      playMusicNote(freq) {
+        try {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.08 * this.volume, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.44);
+        } catch (e) {}
+      },
+
+      stopMusic() {
+        this.musicPlaying = false;
+        clearInterval(this.musicInterval);
+        if (this.customAudioEl) {
+          this.customAudioEl.pause();
+        }
+        this.updateUI();
+      },
+
+      setVolume(val) {
+        this.volume = parseFloat(val);
+        if (this.customAudioEl) {
+          this.customAudioEl.volume = this.volume;
+        }
+      },
+
+      uploadCustomMusic(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        this.stopMusic();
+        this.customAudioEl = new Audio(url);
+        this.customAudioEl.loop = true;
+        this.customAudioEl.volume = this.volume;
+        document.getElementById('btn-reset-music').classList.remove('hidden');
+        UI.toast(`Loaded custom track: ${file.name}`);
+      },
+
+      resetToDefaultMusic() {
+        this.stopMusic();
+        this.customAudioEl = null;
+        document.getElementById('btn-reset-music').classList.add('hidden');
+        UI.toast('Switched back to built-in classroom melody');
+      },
+
+      updateUI() {
+        const sfxBtn = document.getElementById('btn-sfx-toggle');
+        if (sfxBtn) {
+          sfxBtn.textContent = this.sfxEnabled ? 'ON' : 'OFF';
+          sfxBtn.className = this.sfxEnabled
+            ? 'px-4 py-1.5 rounded-xl font-fredoka font-bold text-sm bg-emerald-500 text-white'
+            : 'px-4 py-1.5 rounded-xl font-fredoka font-bold text-sm bg-slate-200 text-slate-600';
+        }
+        const musBtn = document.getElementById('btn-music-toggle');
+        if (musBtn) {
+          musBtn.textContent = this.musicPlaying ? '⏸ Pause' : '▶ Play';
+          musBtn.className = this.musicPlaying
+            ? 'px-4 py-1.5 rounded-xl font-fredoka font-bold text-sm bg-purple-600 text-white'
+            : 'px-4 py-1.5 rounded-xl font-fredoka font-bold text-sm bg-slate-200 text-slate-700';
+        }
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 4. COUNTDOWN TIMER CONTROLLER
+     * ==========================================================================
+     */
+    const Timer = {
+      duration: 0, // 0 = No Timer
+      remaining: 0,
+      running: false,
+      intervalId: null,
+
+      setDuration(seconds) {
+        this.duration = seconds;
+        this.reset();
+        this.updatePresetButtons();
+        const widget = document.getElementById('timer-widget');
+        if (seconds === 0) {
+          widget.classList.add('hidden');
+          widget.classList.remove('flex');
+        } else {
+          widget.classList.remove('hidden');
+          widget.classList.add('flex');
+        }
+      },
+
+      toggle() {
+        if (this.duration === 0) return;
+        if (this.running) {
+          this.pause();
+        } else {
+          this.start();
+        }
+      },
+
+      start() {
+        if (this.duration === 0 || this.running) return;
+        if (this.remaining <= 0) this.remaining = this.duration;
+        this.running = true;
+        document.getElementById('times-up-banner').classList.add('hidden');
+        document.getElementById('btn-timer-start').textContent = '⏸';
+
+        clearInterval(this.intervalId);
+        this.intervalId = setInterval(() => {
+          this.remaining--;
+          this.renderDisplay();
+          if (this.remaining <= 0) {
+            this.onComplete();
+          }
+        }, 1000);
+      },
+
+      pause() {
+        this.running = false;
+        clearInterval(this.intervalId);
+        const btn = document.getElementById('btn-timer-start');
+        if (btn) btn.textContent = '▶';
+      },
+
+      reset() {
+        this.pause();
+        this.remaining = this.duration;
+        const banner = document.getElementById('times-up-banner');
+        if (banner) banner.classList.add('hidden');
+        this.renderDisplay();
+      },
+
+      onComplete() {
+        this.pause();
+        this.remaining = 0;
+        this.renderDisplay();
+        AudioEngine.playTimesUp();
+        document.getElementById('times-up-banner').classList.remove('hidden');
+      },
+
+      renderDisplay() {
+        const el = document.getElementById('timer-display');
+        if (!el) return;
+        const mins = Math.floor(this.remaining / 60);
+        const secs = this.remaining % 60;
+        el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (this.remaining <= 5 && this.remaining > 0) {
+          el.classList.add('text-rose-400');
+          el.classList.remove('text-amber-300');
+        } else {
+          el.classList.remove('text-rose-400');
+          el.classList.add('text-amber-300');
+        }
+      },
+
+      updatePresetButtons() {
+        document.querySelectorAll('.timer-preset-btn').forEach(btn => {
+          const sec = Number(btn.dataset.sec);
+          if (sec === this.duration) {
+            btn.className = 'timer-preset-btn py-2 px-3 rounded-xl font-fredoka font-bold text-sm border-2 border-amber-500 bg-amber-400 text-slate-900 shadow-sm';
+          } else {
+            btn.className = 'timer-preset-btn py-2 px-3 rounded-xl font-fredoka font-bold text-sm border-2 border-slate-200 bg-white text-slate-700 hover:bg-amber-50';
+          }
+        });
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 5. WALLPAPER CUSTOMIZATION
+     * ==========================================================================
+     */
+    const Wallpaper = {
+      setPreset(name) {
+        const body = document.body;
+        body.className = `bg-preset-${name} text-slate-800 flex flex-col min-h-screen overflow-hidden`;
+        const customLayer = document.getElementById('custom-bg-layer');
+        customLayer.classList.add('hidden');
+        customLayer.style.backgroundImage = '';
+
+        const clouds = document.getElementById('decorative-clouds');
+        if (name === 'starry') {
+          clouds.classList.add('hidden');
+        } else {
+          clouds.classList.remove('hidden');
+        }
+      },
+
+      applyURL() {
+        const url = document.getElementById('custom-bg-url').value.trim();
+        if (!url) return;
+        const img = new Image();
+        img.onload = () => {
+          const customLayer = document.getElementById('custom-bg-layer');
+          customLayer.style.backgroundImage = `url('${url}')`;
+          customLayer.classList.remove('hidden');
+          document.getElementById('decorative-clouds').classList.add('hidden');
+          UI.toast('Custom wallpaper applied!');
+        };
+        img.onerror = () => {
+          UI.toast('Could not load background image URL. Check link.', 'error');
+        };
+        img.src = url;
+      },
+
+      uploadImage(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const customLayer = document.getElementById('custom-bg-layer');
+          customLayer.style.backgroundImage = `url('${e.target.result}')`;
+          customLayer.classList.remove('hidden');
+          document.getElementById('decorative-clouds').classList.add('hidden');
+          UI.toast('Custom background uploaded!');
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 6. MANUAL CLASSROOM SCOREBOARD (1–4 TEAMS)
+     * ==========================================================================
+     */
+    const Scoreboard = {
+      visible: true,
+      teamCount: 2,
+      teams: [
+        { name: 'Super Stars', score: 0, color: 'border-amber-400 bg-amber-50/70', badge: 'bg-amber-400 text-slate-900' },
+        { name: 'Happy Kids', score: 0, color: 'border-sky-400 bg-sky-50/70', badge: 'bg-sky-500 text-white' },
+        { name: 'Smart Tigers', score: 0, color: 'border-emerald-400 bg-emerald-50/70', badge: 'bg-emerald-500 text-white' },
+        { name: 'Rainbow Team', score: 0, color: 'border-rose-400 bg-rose-50/70', badge: 'bg-rose-500 text-white' }
+      ],
+
+      init() {
+        const saved = Storage.loadScoreboard();
+        if (saved && Array.isArray(saved.teams)) {
+          this.teamCount = saved.teamCount || 2;
+          this.teams = saved.teams;
+        }
+        document.getElementById('team-count-select').value = String(this.teamCount);
+        this.render();
+      },
+
+      save() {
+        Storage.saveScoreboard({ teamCount: this.teamCount, teams: this.teams });
+      },
+
+      toggleVisibility() {
+        this.visible = !this.visible;
+        const panel = document.getElementById('scoreboard-panel');
+        if (this.visible) {
+          panel.classList.remove('hidden');
+          panel.classList.add('flex');
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('flex');
+        }
+        Game.renderBoard(); // Reflow board spacing
+      },
+
+      setTeamCount(count) {
+        this.teamCount = count;
+        this.save();
+        this.render();
+      },
+
+      updateName(index, newName) {
+        this.teams[index].name = newName || `Team ${index + 1}`;
+        this.save();
+      },
+
+      addPoints(index, delta) {
+        this.teams[index].score = Math.max(0, this.teams[index].score + delta);
+        AudioEngine.playTone(delta > 0 ? 783.99 : 330, 'triangle', 0.14, 0, 0.2);
+        this.save();
+        this.render();
+      },
+
+      applyCustomDelta(index) {
+        const input = document.getElementById(`custom-delta-${index}`);
+        if (!input) return;
+        const val = parseInt(input.value, 10);
+        if (!isNaN(val) && val !== 0) {
+          this.addPoints(index, val);
+          input.value = '';
+        }
+      },
+
+      resetAll() {
+        this.teams.forEach(t => t.score = 0);
+        this.save();
+        this.render();
+        UI.toast('All team scores reset to 0');
+      },
+
+      render() {
+        const container = document.getElementById('teams-container');
+        if (!container) return;
+        container.innerHTML = '';
+
+        for (let i = 0; i < this.teamCount; i++) {
+          const team = this.teams[i];
+          const card = document.createElement('div');
+          card.className = `rounded-2xl border-2 ${team.color} p-2.5 flex flex-col gap-1.5 shadow-sm`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-1.5">
+              <input type="text" value="${this.escapeHtml(team.name)}"
+                onchange="Scoreboard.updateName(${i}, this.value)"
+                title="Click to edit team name"
+                class="font-fredoka font-bold text-sm sm:text-base text-slate-800 bg-white/80 hover:bg-white focus:bg-white rounded-lg px-2 py-0.5 w-full border border-transparent focus:border-purple-400 outline-none" />
+              <span class="font-fredoka font-bold text-xl sm:text-2xl px-2.5 py-0.5 rounded-xl ${team.badge} shadow-sm min-w-[44px] text-center">
+                ${team.score}
+              </span>
+            </div>
+            <div class="grid grid-cols-4 gap-1">
+              <button onclick="Scoreboard.addPoints(${i}, 1)" class="bg-white hover:bg-emerald-500 hover:text-white text-slate-800 font-fredoka font-bold text-xs py-1.5 rounded-lg border border-slate-200 shadow-sm transition">+1</button>
+              <button onclick="Scoreboard.addPoints(${i}, 2)" class="bg-white hover:bg-emerald-500 hover:text-white text-slate-800 font-fredoka font-bold text-xs py-1.5 rounded-lg border border-slate-200 shadow-sm transition">+2</button>
+              <button onclick="Scoreboard.addPoints(${i}, 3)" class="bg-white hover:bg-emerald-500 hover:text-white text-slate-800 font-fredoka font-bold text-xs py-1.5 rounded-lg border border-slate-200 shadow-sm transition">+3</button>
+              <button onclick="Scoreboard.addPoints(${i}, 5)" class="bg-white hover:bg-emerald-500 hover:text-white text-slate-800 font-fredoka font-bold text-xs py-1.5 rounded-lg border border-slate-200 shadow-sm transition">+5</button>
+            </div>
+            <div class="flex items-center gap-1 mt-0.5">
+              <button onclick="Scoreboard.addPoints(${i}, -1)" class="bg-rose-100 hover:bg-rose-200 text-rose-800 font-fredoka font-bold text-xs px-2 py-1 rounded-lg">-1</button>
+              <input id="custom-delta-${i}" type="number" placeholder="+/-" onkeydown="if(event.key==='Enter') Scoreboard.applyCustomDelta(${i})" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-center outline-none" />
+              <button onclick="Scoreboard.applyCustomDelta(${i})" class="bg-purple-600 hover:bg-purple-500 text-white font-fredoka font-bold text-xs px-2.5 py-1 rounded-lg">Add</button>
+            </div>
+          `;
+          container.appendChild(card);
+        }
+      },
+
+      escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 7. VOCABULARY MANAGER (PRESETS, CUSTOM SETS, UPLOAD, URL, JSON)
+     * ==========================================================================
+     */
+    const VocabManager = {
+      customSets: [],
+      editingSetId: null,
+      pendingUploadedDataUrl: null,
+
+      init() {
+        this.customSets = Storage.loadCustomSets();
+        const activeId = Storage.loadActiveSetId();
+        if (!this.getSetById(activeId)) {
+          Storage.saveActiveSetId(PRESET_VOCABULARY_SETS[0].id);
+        }
+        this.editingSetId = Storage.loadActiveSetId();
+        this.syncDropdowns();
+      },
+
+      getAllSets() {
+        return [...PRESET_VOCABULARY_SETS, ...this.customSets];
+      },
+
+      getSetById(id) {
+        return this.getAllSets().find(s => s.id === id) || PRESET_VOCABULARY_SETS[0];
+      },
+
+      getActiveSet() {
+        return this.getSetById(Storage.loadActiveSetId());
+      },
+
+      syncDropdowns() {
+        const activeSet = this.getActiveSet();
+        const homeTopic = document.getElementById('home-active-topic');
+        if (homeTopic) {
+          homeTopic.textContent = `${activeSet.title} (${activeSet.items.length} words)`;
+        }
+
+        const select = document.getElementById('game-topic-select');
+        if (select) {
+          select.innerHTML = '';
+          this.getAllSets().forEach(set => {
+            const opt = document.createElement('option');
+            opt.value = set.id;
+            opt.textContent = `${set.title} (${set.items.length})`;
+            if (set.id === activeSet.id) opt.selected = true;
+            select.appendChild(opt);
+          });
+        }
+      },
+
+      renderModal() {
+        if (!this.editingSetId || !this.getSetById(this.editingSetId)) {
+          this.editingSetId = this.getActiveSet().id;
+        }
+        const currentSet = this.getSetById(this.editingSetId);
+
+        // Render left sidebar list
+        const listEl = document.getElementById('vocab-sets-list');
+        listEl.innerHTML = '';
+        this.getAllSets().forEach(set => {
+          const isSelected = set.id === currentSet.id;
+          const btn = document.createElement('button');
+          btn.onclick = () => {
+            this.editingSetId = set.id;
+            this.renderModal();
+          };
+          btn.className = isSelected
+            ? 'w-full text-left px-3 py-2 rounded-xl font-fredoka font-bold text-sm bg-amber-400 text-slate-900 shadow-sm flex items-center justify-between'
+            : 'w-full text-left px-3 py-2 rounded-xl font-fredoka font-bold text-sm bg-white hover:bg-amber-100 text-slate-700 border border-amber-200/70 flex items-center justify-between';
+          btn.innerHTML = `
+            <span class="truncate pr-2">${Scoreboard.escapeHtml(set.title)}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full ${isSelected ? 'bg-white/80 text-slate-900' : 'bg-slate-100 text-slate-500'}">${set.items.length}</span>
+          `;
+          listEl.appendChild(btn);
+        });
+
+        // Populate title & delete button visibility
+        const titleInput = document.getElementById('edit-set-title');
+        titleInput.value = currentSet.title;
+        titleInput.disabled = !!currentSet.isPreset;
+
+        const delBtn = document.getElementById('btn-delete-set');
+        if (currentSet.isPreset) {
+          delBtn.classList.add('hidden');
+        } else {
+          delBtn.classList.remove('hidden');
+        }
+
+        // Render items grid
+        document.getElementById('current-set-count').textContent = currentSet.items.length;
+        const grid = document.getElementById('vocab-items-grid');
+        grid.innerHTML = '';
+
+        currentSet.items.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'bg-white border-2 border-slate-200 rounded-2xl p-2.5 flex items-center justify-between gap-2 shadow-sm';
+          card.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-12 h-12 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0 overflow-hidden">
+                ${Game.renderArtworkHTML(item.image, item.word, 'text-2xl', 'w-full h-full object-contain')}
+              </div>
+              <div class="min-w-0">
+                <div class="font-fredoka font-bold text-base text-slate-800 truncate">${Scoreboard.escapeHtml(item.word)}</div>
+                ${item.hint ? `<div class="text-xs text-slate-500 truncate">${Scoreboard.escapeHtml(item.hint)}</div>` : ''}
+              </div>
+            </div>
+            ${!currentSet.isPreset ? `
+              <button onclick="VocabManager.removeItem(${idx})" title="Delete word" class="text-rose-500 hover:bg-rose-50 p-1.5 rounded-lg font-bold text-sm shrink-0">✕</button>
+            ` : `<span class="text-[10px] font-bold uppercase text-slate-400 px-1.5">Preset</span>`}
+          `;
+          grid.appendChild(card);
+        });
+      },
+
+      ensureEditableSet() {
+        const current = this.getSetById(this.editingSetId);
+        if (!current.isPreset) return current;
+
+        // Clone preset into a custom editable copy automatically if teacher tries to modify it
+        const copy = {
+          id: 'custom-' + Date.now(),
+          title: `${current.title} (Custom)`,
+          isPreset: false,
+          items: JSON.parse(JSON.stringify(current.items))
+        };
+        this.customSets.push(copy);
+        Storage.saveCustomSets(this.customSets);
+        this.editingSetId = copy.id;
+        this.syncDropdowns();
+        UI.toast('Created an editable custom copy of this preset set!');
+        return copy;
+      },
+
+      createNewSet() {
+        const newSet = {
+          id: 'custom-' + Date.now(),
+          title: 'My New Lesson Set',
+          isPreset: false,
+          items: [
+            { word: 'star', image: '⭐', hint: 'Shines in the night sky' },
+            { word: 'rocket', image: '🚀', hint: 'Flies to space' },
+            { word: 'planet', image: '🪐', hint: 'Orbits around the sun' },
+            { word: 'astronaut', image: '👩‍🚀', hint: 'Explores space' }
+          ]
+        };
+        this.customSets.push(newSet);
+        Storage.saveCustomSets(this.customSets);
+        this.editingSetId = newSet.id;
+        this.syncDropdowns();
+        this.renderModal();
+        UI.toast('New custom vocabulary set created!');
+      },
+
+      updateSetTitle(newTitle) {
+        const set = this.getSetById(this.editingSetId);
+        if (!set || set.isPreset) return;
+        set.title = newTitle.trim() || 'Untitled Lesson';
+        Storage.saveCustomSets(this.customSets);
+        this.syncDropdowns();
+      },
+
+      deleteCurrentSet() {
+        const set = this.getSetById(this.editingSetId);
+        if (!set || set.isPreset) return;
+        this.customSets = this.customSets.filter(s => s.id !== set.id);
+        Storage.saveCustomSets(this.customSets);
+        if (Storage.loadActiveSetId() === set.id) {
+          Storage.saveActiveSetId(PRESET_VOCABULARY_SETS[0].id);
+        }
+        this.editingSetId = PRESET_VOCABULARY_SETS[0].id;
+        this.syncDropdowns();
+        this.renderModal();
+        UI.toast('Custom vocabulary set deleted.');
+      },
+
+      previewNewImageURL(url) {
+        const box = document.getElementById('new-item-preview-box');
+        this.pendingUploadedDataUrl = null;
+        if (!url.trim()) {
+          box.innerHTML = '';
+          return;
+        }
+        if (!url.startsWith('http') && !url.startsWith('data:') && !url.startsWith('images/')) {
+          // Emoji or text icon
+          box.innerHTML = `<span class="text-2xl">${Scoreboard.escapeHtml(url)}</span><span>Emoji icon ready</span>`;
+          return;
+        }
+        box.innerHTML = `<span class="text-slate-400">Checking image...</span>`;
+        const img = new Image();
+        img.onload = () => {
+          box.innerHTML = `<img src="${url}" class="w-9 h-9 rounded-lg object-cover border border-slate-300" /><span class="text-emerald-600">✔ Image loaded</span>`;
+        };
+        img.onerror = () => {
+          box.innerHTML = `<span class="text-rose-600">⚠ Could not load image URL</span>`;
+        };
+        img.src = url;
+      },
+
+      handleImageUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          // Resize large uploaded images slightly to preserve localStorage space while keeping crisp smartboard quality
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 360;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressedDataUrl = canvas.toDataURL('image/webp', 0.85);
+            this.pendingUploadedDataUrl = compressedDataUrl;
+            document.getElementById('new-item-url').value = '';
+            document.getElementById('new-item-preview-box').innerHTML = `
+              <img src="${compressedDataUrl}" class="w-9 h-9 rounded-lg object-cover border border-emerald-400" />
+              <span class="text-emerald-700">✔ ${file.name}</span>
+            `;
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      },
+
+      addItemToCurrentSet() {
+        const wordInput = document.getElementById('new-item-word');
+        const urlInput = document.getElementById('new-item-url');
+        const hintInput = document.getElementById('new-item-hint');
+
+        const word = wordInput.value.trim();
+        if (!word) {
+          UI.toast('Please enter a vocabulary word first!', 'error');
+          wordInput.focus();
+          return;
+        }
+
+        const image = this.pendingUploadedDataUrl || urlInput.value.trim() || '✨';
+        const hint = hintInput.value.trim();
+
+        const targetSet = this.ensureEditableSet();
+        targetSet.items.push({ word, image, hint });
+        Storage.saveCustomSets(this.customSets);
+
+        // Reset form
+        wordInput.value = '';
+        urlInput.value = '';
+        hintInput.value = '';
+        this.pendingUploadedDataUrl = null;
+        document.getElementById('new-item-preview-box').innerHTML = '';
+
+        this.syncDropdowns();
+        this.renderModal();
+        UI.toast(`Added "${word}"!`);
+      },
+
+      removeItem(index) {
+        const set = this.getSetById(this.editingSetId);
+        if (!set || set.isPreset) return;
+        set.items.splice(index, 1);
+        Storage.saveCustomSets(this.customSets);
+        this.syncDropdowns();
+        this.renderModal();
+      },
+
+      useCurrentSetAndClose() {
+        Storage.saveActiveSetId(this.editingSetId);
+        this.syncDropdowns();
+        UI.closeVocabModal();
+        if (Game.activeMode) {
+          Game.loadSetAndStart(this.editingSetId);
+        }
+        UI.toast(`Loaded topic: ${this.getActiveSet().title}`);
+      },
+
+      exportCurrentJSON() {
+        const set = this.getSetById(this.editingSetId);
+        const exportObj = {
+          title: set.title,
+          items: set.items.map(item => ({
+            word: item.word,
+            image: item.image,
+            ...(item.hint ? { hint: item.hint } : {})
+          }))
+        };
+        const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${set.title.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        UI.toast('Exported vocabulary JSON!');
+      },
+
+      downloadSampleJSON() {
+        const sample = {
+          title: "Weather Vocabulary",
+          items: [
+            { word: "sunny", image: "☀️", hint: "Bright sun" },
+            { word: "rainy", image: "🌧️", hint: "Falling rain" },
+            { word: "cloudy", image: "☁️", hint: "Grey clouds" },
+            { word: "windy", image: "🌬️", hint: "Strong wind" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'sample_vocabulary_template.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+
+      importJSONFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || typeof parsed.title !== 'string' || !Array.isArray(parsed.items) || parsed.items.length === 0) {
+              throw new Error('JSON must include a "title" string and a non-empty "items" array.');
+            }
+            const cleanItems = parsed.items.map((it, idx) => {
+              if (!it || typeof it.word !== 'string' || !it.word.trim()) {
+                throw new Error(`Item #${idx + 1} is missing a valid "word" property.`);
+              }
+              return {
+                word: it.word.trim(),
+                image: typeof it.image === 'string' && it.image.trim() ? it.image.trim() : '📘',
+                hint: typeof it.hint === 'string' ? it.hint.trim() : ''
+              };
+            });
+
+            const importedSet = {
+              id: 'custom-' + Date.now(),
+              title: parsed.title.trim(),
+              isPreset: false,
+              items: cleanItems
+            };
+            this.customSets.push(importedSet);
+            Storage.saveCustomSets(this.customSets);
+            this.editingSetId = importedSet.id;
+            Storage.saveActiveSetId(importedSet.id);
+            this.syncDropdowns();
+            this.renderModal();
+            UI.toast(`Imported "${importedSet.title}" (${cleanItems.length} words)!`);
+          } catch (err) {
+            UI.toast(`Invalid JSON file: ${err.message}`, 'error');
+          }
+          event.target.value = '';
+        };
+        reader.readAsText(file);
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 8. CORE GAMEPLAY ENGINE (TILE MEMORY & GRID MEMORY)
+     * ==========================================================================
+     */
+    const Game = {
+      activeMode: null, // 'tile' | 'grid'
+      displayMode: 'both', // 'image' | 'word' | 'both'
+      missingCount: 1, // 1 | 2 | 3
+      shuffleEnabled: true,
+      gridSize: '3x4', // '2x2' | '3x2' | '3x3' | '3x4' | '4x3' | '4x4' | '4x5' | '5x5'
+
+      roundNumber: 1,
+      phase: 'showing', // 'showing' | 'hidden' | 'revealed'
+      boardItems: [], // Array of { vocabItem, originalIndex, colorClass }
+      hiddenIndices: [], // Indices in boardItems currently hidden
+      previousMissingWords: [], // Used to prevent repeating the same missing items consecutively
+
+      enterMode(mode) {
+        this.activeMode = mode;
+        document.getElementById('home-view').classList.add('hidden');
+        const gameView = document.getElementById('game-view');
+        gameView.classList.remove('hidden');
+        gameView.classList.add('flex');
+
+        // Configure mode-specific header styling
+        const modeBadge = document.getElementById('mode-badge');
+        const gridCtrl = document.getElementById('grid-size-control');
+        const hideAllBtn = document.getElementById('btn-missing-all');
+        if (mode === 'tile') {
+          modeBadge.textContent = 'TILE MEMORY';
+          modeBadge.className = 'font-fredoka font-bold text-sm sm:text-base px-3 py-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-400 text-white shadow-[0_0_16px_rgba(251,146,60,0.65)]';
+          gridCtrl.classList.add('hidden');
+          gridCtrl.classList.remove('flex');
+          hideAllBtn.classList.add('hidden');
+          if (this.missingCount === 'all') {
+            this.missingCount = 1;
+          }
+        } else {
+          modeBadge.textContent = 'GRID MEMORY';
+          modeBadge.className = 'font-fredoka font-bold text-sm sm:text-base px-3 py-1.5 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-400 text-white shadow-[0_0_16px_rgba(45,212,191,0.65)]';
+          gridCtrl.classList.remove('hidden');
+          gridCtrl.classList.add('flex');
+          hideAllBtn.classList.remove('hidden');
+        }
+
+        this.roundNumber = 1;
+        this.previousMissingWords = [];
+        this.syncControlStates();
+        this.prepareRound(true);
+        AudioEngine.playStart();
+      },
+
+      goHome() {
+        Timer.pause();
+        this.activeMode = null;
+        document.getElementById('game-view').classList.add('hidden');
+        document.getElementById('game-view').classList.remove('flex');
+        document.getElementById('home-view').classList.remove('hidden');
+        VocabManager.syncDropdowns();
+      },
+
+      changeTopic(setId) {
+        Storage.saveActiveSetId(setId);
+        VocabManager.editingSetId = setId;
+        VocabManager.syncDropdowns();
+        this.roundNumber = 1;
+        this.previousMissingWords = [];
+        this.prepareRound(true);
+        AudioEngine.playStart();
+      },
+
+      loadSetAndStart(setId) {
+        this.changeTopic(setId);
+      },
+
+      setDisplayMode(mode) {
+        this.displayMode = mode;
+        this.syncControlStates();
+        this.renderBoard(false);
+      },
+
+      setMissingCount(count) {
+        this.missingCount = count;
+        this.syncControlStates();
+        if (this.phase === 'hidden') {
+          this.hideItems();
+        }
+      },
+
+      toggleShuffle() {
+        this.shuffleEnabled = !this.shuffleEnabled;
+        this.syncControlStates();
+        this.prepareRound(false);
+      },
+
+      setGridSize(sizeStr) {
+        this.gridSize = sizeStr;
+        this.prepareRound(false);
+      },
+
+      syncControlStates() {
+        // Display Mode Buttons
+        document.querySelectorAll('.display-opt-btn').forEach(btn => {
+          const active = btn.dataset.display === this.displayMode;
+          btn.className = active
+            ? 'display-opt-btn px-2.5 py-1 rounded-lg font-fredoka font-bold text-xs sm:text-sm bg-brandBlue text-white shadow-sm'
+            : 'display-opt-btn px-2.5 py-1 rounded-lg font-fredoka font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-200/70';
+        });
+
+        // Missing Count Buttons
+        document.querySelectorAll('.missing-opt-btn').forEach(btn => {
+          const val = btn.dataset.missing === 'all' ? 'all' : Number(btn.dataset.missing);
+          const active = val === this.missingCount;
+          const isAllBtn = btn.dataset.missing === 'all';
+          const hiddenClass = (isAllBtn && this.activeMode !== 'grid') ? ' hidden' : '';
+          const sizeClass = isAllBtn ? 'px-2.5 h-7 text-xs sm:text-sm' : 'w-7 h-7 text-sm';
+          btn.className = active
+            ? `missing-opt-btn ${sizeClass} rounded-lg font-fredoka font-bold bg-amber-500 text-white shadow-sm${hiddenClass}`
+            : `missing-opt-btn ${sizeClass} rounded-lg font-fredoka font-bold bg-white text-slate-700 hover:bg-amber-100${hiddenClass}`;
+        });
+
+        // Shuffle Button
+        const shufBtn = document.getElementById('btn-shuffle-toggle');
+        const shufLbl = document.getElementById('shuffle-label');
+        if (this.shuffleEnabled) {
+          shufBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-fredoka font-bold text-xs sm:text-sm border-2 border-purple-300 bg-purple-100 text-purple-900 transition cursor-pointer';
+          shufLbl.textContent = 'Shuffle: ON';
+        } else {
+          shufBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-fredoka font-bold text-xs sm:text-sm border-2 border-slate-300 bg-white text-slate-700 transition cursor-pointer';
+          shufLbl.textContent = 'Original Order';
+        }
+      },
+
+      /**
+       * Prepares items for the board/grid based on active mode, shuffle setting, and grid capacity
+       */
+      prepareRound(animatePop = true) {
+        const activeSet = VocabManager.getActiveSet();
+        let rawItems = activeSet.items.map((item, idx) => ({
+          vocabItem: item,
+          originalIndex: idx,
+          colorClass: TILE_FRAME_COLORS[idx % TILE_FRAME_COLORS.length]
+        }));
+
+        if (this.shuffleEnabled) {
+          rawItems = this.fisherYatesShuffle(rawItems);
+        }
+
+        if (this.activeMode === 'grid') {
+          const [rows, cols] = this.gridSize.split('x').map(Number);
+          const capacity = rows * cols;
+          this.boardItems = rawItems.slice(0, capacity);
+        } else {
+          this.boardItems = rawItems;
+        }
+
+        this.hiddenIndices = [];
+        this.phase = 'showing';
+        Timer.reset();
+        this.updatePhaseUI();
+        this.renderBoard(animatePop);
+      },
+
+      /**
+       * Gameplay Action 1: SHOW ITEMS
+       */
+      startOrShowAll() {
+        this.hiddenIndices = [];
+        this.phase = 'showing';
+        AudioEngine.playStart();
+        this.updatePhaseUI();
+        this.renderBoard(true);
+      },
+
+      /**
+       * Gameplay Action 2: HIDE ITEMS (Avoids repeating previous round's missing words when possible)
+       */
+      hideItems() {
+        const total = this.boardItems.length;
+        if (total === 0) return;
+
+        const allIndices = Array.from({ length: total }, (_, i) => i);
+        let chosen = [];
+
+        if (this.missingCount === 'all') {
+          chosen = allIndices;
+        } else {
+          const numToHide = Math.min(this.missingCount, Math.max(1, total - 1));
+
+          // Filter out indices whose words were hidden in the immediately preceding round
+          const freshCandidates = allIndices.filter(
+            idx => !this.previousMissingWords.includes(this.boardItems[idx].vocabItem.word.toLowerCase())
+          );
+
+          if (freshCandidates.length >= numToHide) {
+            chosen = this.fisherYatesShuffle(freshCandidates).slice(0, numToHide);
+          } else {
+            // Use all fresh candidates first, then fill remainder from remaining indices
+            const remaining = allIndices.filter(idx => !freshCandidates.includes(idx));
+            chosen = [
+              ...freshCandidates,
+              ...this.fisherYatesShuffle(remaining).slice(0, numToHide - freshCandidates.length)
+            ];
+          }
+        }
+
+        this.hiddenIndices = chosen;
+        this.previousMissingWords = this.missingCount === 'all'
+          ? []
+          : chosen.map(idx => this.boardItems[idx].vocabItem.word.toLowerCase());
+        this.phase = 'hidden';
+
+        AudioEngine.playHide();
+        if (Timer.duration > 0) {
+          Timer.reset();
+          Timer.start();
+        }
+        this.updatePhaseUI();
+        this.renderBoard(false, 'hide');
+      },
+
+      /**
+       * Gameplay Action 3: REVEAL ANSWERS
+       */
+      revealAnswers() {
+        if (this.hiddenIndices.length === 0) {
+          UI.toast('Click "HIDE ITEMS" first to hide vocabulary!', 'info');
+          return;
+        }
+        Timer.pause();
+        document.getElementById('times-up-banner').classList.add('hidden');
+        this.phase = 'revealed';
+        AudioEngine.playReveal();
+        Confetti.burst();
+        this.updatePhaseUI();
+        this.renderBoard(false, 'reveal');
+      },
+
+      /**
+       * Gameplay Action 4: NEXT ROUND
+       */
+      nextRound() {
+        this.roundNumber++;
+        AudioEngine.playStart();
+        this.prepareRound(true);
+      },
+
+      /**
+       * Gameplay Action 5: RESET ROUND (Restores current round without shuffling or changing score)
+       */
+      resetRound() {
+        this.hiddenIndices = [];
+        this.phase = 'showing';
+        Timer.reset();
+        AudioEngine.playStart();
+        this.updatePhaseUI();
+        this.renderBoard(true);
+      },
+
+      updatePhaseUI() {
+        document.getElementById('round-counter-badge').textContent = `Round ${this.roundNumber}`;
+        const instruction = document.getElementById('status-instruction');
+        const btnHide = document.getElementById('btn-hide-items');
+        const btnReveal = document.getElementById('btn-reveal-answers');
+
+        if (this.phase === 'showing') {
+          instruction.textContent = '👀 Look carefully and memorize everything!';
+          btnHide.disabled = false;
+          btnReveal.disabled = true;
+        } else if (this.phase === 'hidden') {
+          const count = this.hiddenIndices.length;
+          instruction.textContent = this.missingCount === 'all'
+            ? `🙈 All ${count} items are hidden! Can you remember the whole grid?`
+            : `🤔 ${count} ${count === 1 ? 'item is' : 'items are'} missing! What vanished?`;
+          btnHide.disabled = false;
+          btnReveal.disabled = false;
+        } else if (this.phase === 'revealed') {
+          instruction.textContent = '🎉 Answers revealed! Award team points or click NEXT ROUND.';
+          btnHide.disabled = false;
+          btnReveal.disabled = true;
+        }
+      },
+
+      /**
+       * Renders either Option 1 (Tile Memory) or Option 2 (Grid Memory)
+       */
+      renderBoard(animatePop = false, transitionType = null) {
+        const board = document.getElementById('vocabulary-board');
+        if (!board) return;
+        board.innerHTML = '';
+
+        if (this.activeMode === 'tile') {
+          this.renderTileBoard(board, animatePop, transitionType);
+        } else {
+          this.renderGridBoard(board, animatePop, transitionType);
+        }
+      },
+
+      /**
+       * OPTION 1 RENDERER: TILE MEMORY
+       * Colorful framed tiles arranged in balanced responsive rows & columns
+       */
+      renderTileBoard(board, animatePop, transitionType) {
+        const count = this.boardItems.length;
+        // Choose optimal columns for smartboard landscape view
+        let cols = 4;
+        if (count <= 4) cols = 2;
+        else if (count <= 6) cols = 3;
+        else if (count <= 8) cols = 4;
+        else if (count <= 12) cols = 4;
+        else cols = 5;
+
+        const rows = Math.ceil(count / cols);
+        const gridEl = document.createElement('div');
+        gridEl.className = 'grid gap-3 sm:gap-4 w-full h-full max-w-5xl max-h-full p-1 place-items-center';
+        gridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+        gridEl.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+
+        this.boardItems.forEach((entry, idx) => {
+          const isHidden = this.phase === 'hidden' && this.hiddenIndices.includes(idx);
+          const wasRevealed = this.phase === 'revealed' && this.hiddenIndices.includes(idx);
+
+          const tile = document.createElement('div');
+          let animClass = '';
+          if (animatePop) animClass = 'anim-pop-in';
+          else if (transitionType === 'hide' && isHidden) animClass = 'anim-hide';
+          else if (transitionType === 'reveal' && wasRevealed) animClass = 'anim-reveal';
+
+          if (isHidden) {
+            tile.className = `mystery-card ${animClass} w-full h-full max-h-[240px] rounded-3xl flex flex-col items-center justify-center p-3 transition-all`;
+            tile.innerHTML = `
+              <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-amber-400/30 flex items-center justify-center border-2 border-amber-500/40 shadow-[0_0_18px_rgba(250,204,21,0.6)]">
+                <span class="font-fredoka font-bold text-4xl sm:text-6xl text-amber-600">?</span>
+              </div>
+              <span class="font-fredoka font-bold text-xs sm:text-sm uppercase tracking-wider text-amber-700 mt-1.5">Missing!</span>
+            `;
+          } else {
+            const revealRing = wasRevealed ? 'ring-4 ring-amber-400 bg-amber-50' : '';
+            tile.className = `${revealRing} ${entry.colorClass} ${animClass} relative w-full h-full max-h-[240px] rounded-3xl border-[5px] sm:border-[6px] flex flex-col items-center justify-center p-2 sm:p-4 overflow-hidden`;
+            tile.style.animationDelay = animatePop ? `${idx * 40}ms` : '0ms';
+            tile.innerHTML = this.buildCardInnerHTML(entry.vocabItem, wasRevealed, true);
+          }
+
+          gridEl.appendChild(tile);
+        });
+
+        board.appendChild(gridEl);
+      },
+
+      /**
+       * OPTION 2 RENDERER: GRID MEMORY
+       * Clean, organized matrix grid inside a luminous cartoon-style outer game frame
+       */
+      renderGridBoard(board, animatePop, transitionType) {
+        const [rows, cols] = this.gridSize.split('x').map(Number);
+        const totalCells = rows * cols;
+
+        const gridEl = document.createElement('div');
+        gridEl.className = 'grid-board-frame grid gap-2.5 sm:gap-3.5 w-full h-full max-w-6xl max-h-full p-3 sm:p-5 rounded-[2rem]';
+        gridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+        gridEl.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+
+        for (let i = 0; i < totalCells; i++) {
+          const entry = this.boardItems[i];
+          const cell = document.createElement('div');
+
+          // Unused inactive placeholder cell when grid size > vocabulary count
+          if (!entry) {
+            cell.className = 'w-full h-full rounded-2xl border-2 border-dashed border-teal-300/90 bg-white/55 shadow-inner flex items-center justify-center';
+            cell.innerHTML = `<span class="text-teal-500/70 font-fredoka font-bold text-xs uppercase tracking-widest">Empty</span>`;
+            gridEl.appendChild(cell);
+            continue;
+          }
+
+          const isHidden = this.phase === 'hidden' && this.hiddenIndices.includes(i);
+          const wasRevealed = this.phase === 'revealed' && this.hiddenIndices.includes(i);
+
+          let animClass = '';
+          if (animatePop) animClass = 'anim-pop-in';
+          else if (transitionType === 'hide' && isHidden) animClass = 'anim-hide';
+          else if (transitionType === 'reveal' && wasRevealed) animClass = 'anim-reveal';
+
+          if (isHidden) {
+            cell.className = `mystery-card ${animClass} w-full h-full rounded-2xl flex flex-col items-center justify-center p-2`;
+            cell.innerHTML = `
+              <span class="font-fredoka font-bold text-3xl sm:text-5xl text-amber-600 drop-shadow-sm">?</span>
+            `;
+          } else {
+            const revealHighlight = wasRevealed
+              ? 'bg-gradient-to-b from-amber-50 to-yellow-100/90 border-amber-400 ring-4 ring-amber-300 shadow-[0_5px_0_rgba(217,119,6,0.22),0_0_24px_rgba(250,204,21,0.65)]'
+              : 'bg-gradient-to-b from-white to-sky-50/75 border-teal-300/90 shadow-[0_5px_0_rgba(13,148,136,0.16),0_0_18px_rgba(45,212,191,0.32),inset_0_2px_8px_rgba(255,255,255,0.95)]';
+            cell.className = `${revealHighlight} ${animClass} relative w-full h-full rounded-2xl border-[3px] flex flex-col items-center justify-center p-1.5 sm:p-2.5 overflow-hidden`;
+            cell.style.animationDelay = animatePop ? `${i * 30}ms` : '0ms';
+            cell.innerHTML = this.buildCardInnerHTML(entry.vocabItem, wasRevealed, false);
+          }
+
+          gridEl.appendChild(cell);
+        }
+
+        board.appendChild(gridEl);
+      },
+
+      /**
+       * Builds inner content of a card respecting Display Mode (Image Only, Words Only, Image + Word)
+       */
+      buildCardInnerHTML(vocabItem, wasRevealed, isTileMode) {
+        const badge = wasRevealed
+          ? `<span class="absolute top-1.5 right-1.5 bg-amber-400 text-slate-900 font-fredoka font-bold text-[10px] sm:text-xs px-2 py-0.5 rounded-full shadow-sm">FOUND!</span>`
+          : '';
+
+        const wordText = Scoreboard.escapeHtml(vocabItem.word);
+
+        if (this.displayMode === 'image') {
+          return `
+            ${badge}
+            <div class="w-full h-full flex items-center justify-center p-1">
+              ${this.renderArtworkHTML(vocabItem.image, vocabItem.word, isTileMode ? 'text-5xl sm:text-7xl md:text-8xl' : 'text-4xl sm:text-6xl', 'max-w-[82%] max-h-[82%] object-contain')}
+            </div>
+          `;
+        }
+
+        if (this.displayMode === 'word') {
+          return `
+            ${badge}
+            <div class="w-full h-full flex items-center justify-center px-2 text-center">
+              <span class="font-fredoka font-bold ${isTileMode ? 'text-2xl sm:text-4xl md:text-5xl' : 'text-lg sm:text-2xl md:text-3xl'} text-slate-800 break-words leading-tight">
+                ${wordText}
+              </span>
+            </div>
+          `;
+        }
+
+        // Default: 'both' (Image + Word)
+        return `
+          ${badge}
+          <div class="flex-1 w-full flex items-center justify-center min-h-0 overflow-hidden pt-1">
+            ${this.renderArtworkHTML(vocabItem.image, vocabItem.word, isTileMode ? 'text-4xl sm:text-6xl md:text-7xl' : 'text-3xl sm:text-5xl', 'max-w-[80%] max-h-[85%] object-contain')}
+          </div>
+          <div class="shrink-0 w-full text-center pt-1 pb-0.5 px-1">
+            <span class="font-fredoka font-bold ${isTileMode ? 'text-lg sm:text-2xl md:text-3xl' : 'text-sm sm:text-lg md:text-xl'} text-slate-800 block truncate leading-tight">
+              ${wordText}
+            </span>
+          </div>
+        `;
+      },
+
+      renderArtworkHTML(imageSrc, altText, emojiSizeClass, imgSizeClass) {
+        const isUrlOrData = imageSrc && (
+          imageSrc.startsWith('http://') ||
+          imageSrc.startsWith('https://') ||
+          imageSrc.startsWith('data:') ||
+          imageSrc.startsWith('images/')
+        );
+
+        if (isUrlOrData) {
+          return `<img src="${Scoreboard.escapeHtml(imageSrc)}" alt="${Scoreboard.escapeHtml(altText)}"
+            onerror="this.outerHTML='<span class=\\'${emojiSizeClass}\\'>🖼️</span>'"
+            class="${imgSizeClass} rounded-xl select-none pointer-events-none" />`;
+        }
+
+        return `<span class="${emojiSizeClass} leading-none select-none">${Scoreboard.escapeHtml(imageSrc || '📘')}</span>`;
+      },
+
+      fisherYatesShuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 9. UI HELPERS & CONFETTI CELEBRATION
+     * ==========================================================================
+     */
+    const UI = {
+      openVocabModal() {
+        VocabManager.editingSetId = Storage.loadActiveSetId();
+        VocabManager.renderModal();
+        const modal = document.getElementById('vocab-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      },
+
+      closeVocabModal() {
+        const modal = document.getElementById('vocab-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      },
+
+      openSettingsModal() {
+        Timer.updatePresetButtons();
+        AudioEngine.updateUI();
+        const modal = document.getElementById('settings-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      },
+
+      closeSettingsModal() {
+        const modal = document.getElementById('settings-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      },
+
+      toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {
+            this.toast('Fullscreen blocked by browser or iframe permissions.', 'info');
+          });
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      },
+
+      toast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-rose-600 text-white border-rose-300'
+          : type === 'info'
+            ? 'bg-slate-800 text-white border-slate-600'
+            : 'bg-emerald-600 text-white border-emerald-300';
+
+        el.className = `${colors} font-fredoka font-bold text-sm sm:text-base px-5 py-2.5 rounded-2xl shadow-xl border-2 anim-pop-in`;
+        el.textContent = message;
+        container.appendChild(el);
+
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.3s ease';
+          setTimeout(() => el.remove(), 300);
+        }, 2800);
+      }
+    };
+
+    const Confetti = {
+      particles: [],
+      animating: false,
+
+      burst() {
+        const canvas = document.getElementById('confetti-canvas');
+        if (!canvas) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#F43F5E', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'];
+
+        for (let i = 0; i < 65; i++) {
+          this.particles.push({
+            x: canvas.width * (0.25 + Math.random() * 0.5),
+            y: canvas.height * 0.55,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -Math.random() * 14 - 5,
+            size: Math.random() * 9 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 12,
+            life: 75
+          });
+        }
+
+        if (!this.animating) {
+          this.animating = true;
+          this.loop();
+        }
+      },
+
+      loop() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        this.particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.45; // gravity
+          p.rot += p.vRot;
+          p.life--;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+
+        this.particles = this.particles.filter(p => p.life > 0);
+        if (this.particles.length > 0) {
+          requestAnimationFrame(() => this.loop());
+        } else {
+          this.animating = false;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 10. INITIALIZATION ON PAGE LOAD
+     * ==========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      VocabManager.init();
+      Scoreboard.init();
+      Timer.setDuration(0);
+      AudioEngine.updateUI();
+    });
+  </script>
+</body>
+</html>
